@@ -2,6 +2,8 @@
 
 Aplikasi manajemen inventori dan penjualan untuk UMKM Dupa Bali dengan arsitektur **3 backend microservice (Node.js + Express)** dan **Frontend web minimalis** berbasis Vanilla JavaScript.
 
+- **Peran Saya:** Solo Developer — mengerjakan secara mandiri perancangan antarmuka frontend minimalis, implementasi interaksi Fetch API, serta integrasi 3 layanan REST API (produk, penjualan, dan laporan).
+
 ## Arsitektur Layanan
 
 ```mermaid

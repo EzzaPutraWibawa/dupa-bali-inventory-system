@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dupa Bali — Manajemen Inventori &amp; Penjualan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18c3 3.5 4.5 6.5 4.5 9.5S15 18.5 12 21c-3-2.5-4.5-5.5-4.5-8.5S9 6.5 12 3Z"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="brand-title">Dupa Bali</h1>
+                    <p class="brand-subtitle">Manajemen Inventori &amp; Penjualan</p>
+                </div>
+            </div>
+
+            <nav class="tabs-nav" aria-label="Navigasi utama">
+                <button class="tab-button active" data-tab="dashboard">Dashboard</button>
+                <button class="tab-button" data-tab="products">Produk &amp; Stok</button>
+                <button class="tab-button" data-tab="sales">Penjualan</button>
+                <button class="tab-button" data-tab="reports">Laporan</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-container">
+        <section id="dashboard" class="tab-content active">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">Ringkasan Operasional</h2>
+                    <p class="page-desc">Pantau ketersediaan stok dan transaksi terbaru secara langsung.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p class="stat-label">Total Produk</p>
+                    <p class="stat-value" id="stat-total-products">0</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Stok Menipis</p>
+                    <p class="stat-value stat-value-warn" id="stat-low-stock">0</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Total Penjualan</p>
+                    <p class="stat-value" id="stat-total-sales">0</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Total Pendapatan</p>
+                    <p class="stat-value stat-value-currency" id="stat-revenue">Rp 0</p>
+                </div>
+            </div>
+
+            <div id="low-stock-alert" class="alert-banner" style="display: none;">
+                <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/>
+                </svg>
+                <div>
+                    <h3 class="alert-title">Perhatian Stok Minimum</h3>
+                    <p class="alert-message" id="alert-message"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Transaksi Terbaru</h3>
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Produk</th>
+                                <th>Jumlah</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-sales-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="products" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">Produk &amp; Stok</h2>
+                    <p class="page-desc">Kelola katalog dupa, harga satuan, dan batas stok minimum.</p>
+                </div>
+                <button class="btn btn-primary" id="btn-add-product">
+                    <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    Tambah Produk
+                </button>
+            </div>
+
+            <div class="card filters-card">
+                <div class="search-input">
+                    <svg class="search-icon icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+                    </svg>
+                    <input type="text" id="search-product" placeholder="Cari nama produk atau SKU..." class="input-search">
+                </div>
+                <select id="filter-category" class="select-filter" aria-label="Filter kategori">
+                    <option value="all">Semua Kategori</option>
+                    <option value="Premium">Premium</option>
+                    <option value="Regular">Regular</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Nama Produk</th>
+                                <th>Kategori</th>
+                                <th>Harga</th>
+                                <th>Stok</th>
+                                <th>Status</th>
+                                <th class="text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="sales" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">Penjualan</h2>
+                    <p class="page-desc">Catat transaksi keluar dan perbarui stok otomatis.</p>
+                </div>
+                <button class="btn btn-primary" id="btn-add-sale">
+                    <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    Catat Penjualan
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tanggal</th>
+                                <th>Produk</th>
+                                <th>Pelanggan</th>
+                                <th>Jumlah</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="reports" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">Laporan</h2>
+                    <p class="page-desc">Ringkasan kinerja penjualan dan kondisi persediaan.</p>
+                </div>
+                <button class="btn btn-secondary" id="btn-export-report">
+                    <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                    </svg>
+                    Ekspor CSV
+                </button>
+            </div>
+
+            <div class="reports-grid">
+                <div class="card">
+                    <h3 class="card-title">Ringkasan Penjualan</h3>
+                    <div class="report-items">
+                        <div class="report-item">
+                            <span>Total Transaksi</span>
+                            <span class="report-value" id="report-transactions">0</span>
+                        </div>
+                        <div class="report-item">
+                            <span>Total Pendapatan</span>
+                            <span class="report-value" id="report-revenue">Rp 0</span>
+                        </div>
+                        <div class="report-item">
+                            <span>Rata-rata Transaksi</span>
+                            <span class="report-value" id="report-avg">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">Status Persediaan</h3>
+                    <div class="report-items">
+                        <div class="report-item">
+                            <span>Total Produk</span>
+                            <span class="report-value" id="report-products">0</span>
+                        </div>
+                        <div class="report-item">
+                            <span>Stok Normal</span>
+                            <span class="report-value report-success" id="report-normal">0</span>
+                        </div>
+                        <div class="report-item">
+                            <span>Stok Menipis</span>
+                            <span class="report-value report-danger" id="report-low">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Ketersediaan Produk</h3>
+                </div>
+                <div id="top-products-list" class="top-products"></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="product-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+        <div class="modal-content">
+            <h3 class="modal-title" id="product-modal-title">Tambah Produk</h3>
+            <div class="form-group">
+                <label class="form-label" for="product-name">Nama Produk</label>
+                <input type="text" id="product-name" class="form-input" placeholder="Contoh: Dupa Gaharu Asli">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="product-sku">SKU</label>
+                    <input type="text" id="product-sku" class="form-input" placeholder="DUPA-003">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="product-category">Kategori</label>
+                    <select id="product-category" class="form-input">
+                        <option value="Regular">Regular</option>
+                        <option value="Premium">Premium</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="product-price">Harga (Rp)</label>
+                    <input type="number" id="product-price" class="form-input" placeholder="50000" min="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="product-stock">Stok</label>
+                    <input type="number" id="product-stock" class="form-input" placeholder="100" min="0">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="product-min-stock">Stok Minimum</label>
+                    <input type="number" id="product-min-stock" class="form-input" placeholder="15" min="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="product-supplier">Supplier</label>
+                    <input type="text" id="product-supplier" class="form-input" placeholder="Nama supplier">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btn-cancel-product">Batal</button>
+                <button class="btn btn-primary" id="btn-save-product">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sale-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sale-modal-title">
+        <div class="modal-content">
+            <h3 class="modal-title" id="sale-modal-title">Catat Penjualan</h3>
+            <div class="form-group">
+                <label class="form-label" for="sale-product">Produk</label>
+                <select id="sale-product" class="form-input">
+                    <option value="">Pilih Produk</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="sale-quantity">Jumlah</label>
+                    <input type="number" id="sale-quantity" class="form-input" placeholder="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="sale-date">Tanggal</label>
+                    <input type="date" id="sale-date" class="form-input">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="sale-customer">Nama Pelanggan</label>
+                <input type="text" id="sale-customer" class="form-input" placeholder="Nama pelanggan">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btn-cancel-sale">Batal</button>
+                <button class="btn btn-primary" id="btn-save-sale">Simpan Transaksi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p class="footer-text">&copy; 2026 Dupa Bali</p>
+            <p class="footer-subtext">Sistem Manajemen Inventori &amp; Penjualan</p>
+        </div>
+    </footer>
+
+    <script src="script.js?v=3"></script>
+</body>
+</html>
